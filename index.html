@@ -213,11 +213,32 @@
   }
 
   var CURR = {
-    egp:{majOne:"جنيه", majTwo:"قرشان", majMany:"جنيهات", majSing:"جنيهاً", minOne:"قرش", minTwo:"قرشان", minMany:"قروش", minSing:"قرشاً", label:"جنيهاً مصرياً"},
-    sar:{majOne:"ريال", majTwo:"ريالان", majMany:"ريالات", majSing:"ريالاً", minOne:"هللة", minTwo:"هللتان", minMany:"هللات", minSing:"هللة", label:"ريالاً سعودياً"},
-    usd:{majOne:"دولار", majTwo:"دولاران", majMany:"دولارات", majSing:"دولاراً", minOne:"سنت", minTwo:"سنتان", minMany:"سنتات", minSing:"سنتاً", label:"دولاراً أمريكياً"},
-    none:{majOne:"", majTwo:"", majMany:"", majSing:"", minOne:"", minTwo:"", minMany:"", minSing:"", label:""}
+    egp:{majOne:"جنيه", majTwo:"قرشان", majMany:"جنيهات", majSing:"جنيهاً", adj:"مصري", adjPlural:"مصرية", minOne:"قرش", minTwo:"قرشان", minMany:"قروش", minSing:"قرشاً"},
+    sar:{majOne:"ريال", majTwo:"ريالان", majMany:"ريالات", majSing:"ريالاً", adj:"سعودي", adjPlural:"سعودية", minOne:"هللة", minTwo:"هللتان", minMany:"هللات", minSing:"هللة"},
+    usd:{majOne:"دولار", majTwo:"دولاران", majMany:"دولارات", majSing:"دولاراً", adj:"أمريكي", adjPlural:"أمريكية", minOne:"سنت", minTwo:"سنتان", minMany:"سنتات", minSing:"سنتاً"},
+    none:{majOne:"", majTwo:"", majMany:"", majSing:"", adj:"", adjPlural:"", minOne:"", minTwo:"", minMany:"", minSing:""}
   };
+
+  function unitPhrase(n, c){
+    if(n === 0) return "صفر " + c.majOne + " " + c.adj;
+    if(n === 1) return c.majOne + " " + c.adj + " واحد";
+    if(n === 2) return c.majTwo + " " + c.adj + "ان";
+    var words = intToWords(n);
+    var t = n % 100;
+    var endsInScale = (n >= 1000 && n % 1000 === 0);
+    if(!endsInScale){
+      if(t >= 3 && t <= 10) return words + " " + c.majMany + " " + c.adjPlural;
+      if(t >= 11 && t <= 99) return words + " " + c.majSing + " " + c.adj + "اً";
+    }
+    return words + " " + c.majOne + " " + c.adj;
+  }
+
+  function minorPhrase(f, c){
+    if(f === 1) return c.minOne + " واحد";
+    if(f === 2) return c.minTwo;
+    if(f >= 3 && f <= 10) return intToWords(f) + " " + c.minMany;
+    return intToWords(f) + " " + c.minSing;
+  }
 
   function moneyWords(value, curKey){
     var c = CURR[curKey];
@@ -229,18 +250,12 @@
 
     if(curKey === "none"){
       out += intToWords(intPart);
-    } else if(intPart === 1){
-      out += c.majOne + " واحد " + c.label;
-    } else if(intPart === 2){
-      out += c.majTwo + " " + c.label;
     } else {
-      var majWord = (intPart >= 3 && intPart <= 10) ? c.majMany : c.majSing;
-      out += intToWords(intPart) + " " + majWord + " " + c.label;
+      out += unitPhrase(intPart, c);
     }
 
     if(frac > 0){
-      var minWord = frac === 1 ? c.minOne : (frac === 2 ? c.minTwo : (frac <= 10 ? c.minMany : c.minSing));
-      out += " و" + (frac === 1 ? c.minOne + " واحد" : (frac === 2 ? c.minTwo : intToWords(frac) + " " + minWord));
+      out += " و" + minorPhrase(frac, c);
     }
     out += " لا غير";
     return out;

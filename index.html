@@ -225,22 +225,23 @@
     var frac = Math.round((value - intPart) * 100);
     if(frac === 100){ intPart += 1; frac = 0; }
 
-    var majWord = "";
-    if(intPart > 0){
-      if(intPart === 1) majWord = c.majOne;
-      else if(intPart === 2) majWord = c.majTwo;
-      else if(intPart >= 3 && intPart <= 10) majWord = c.majMany;
-      else majWord = c.majSing;
-    }
+    var out = "فقط ";
 
-    var out = "فقط " + intToWords(intPart);
-    if(majWord) out += " " + majWord;
+    if(curKey === "none"){
+      out += intToWords(intPart);
+    } else if(intPart === 1){
+      out += c.majOne + " واحد " + c.label;
+    } else if(intPart === 2){
+      out += c.majTwo + " " + c.label;
+    } else {
+      var majWord = (intPart >= 3 && intPart <= 10) ? c.majMany : c.majSing;
+      out += intToWords(intPart) + " " + majWord + " " + c.label;
+    }
 
     if(frac > 0){
       var minWord = frac === 1 ? c.minOne : (frac === 2 ? c.minTwo : (frac <= 10 ? c.minMany : c.minSing));
-      out += " و" + intToWords(frac) + " " + minWord;
+      out += " و" + (frac === 1 ? c.minOne + " واحد" : (frac === 2 ? c.minTwo : intToWords(frac) + " " + minWord));
     }
-    if(curKey !== "none") out += " " + c.label;
     out += " لا غير";
     return out;
   }

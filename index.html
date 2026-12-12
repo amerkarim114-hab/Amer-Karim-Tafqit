@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تفقيط — عامر كريم</title>
+<meta name="description" content="تحويل الأرقام إلى كلمات عربية بدقة، مع صيغة شيك جاهزة للطباعة وتحدٍّ للتدريب. مشروع من مشاريع عامر كريم.">
+<style>
+  :root{
+    --bg:#0b0a0f; --panel:#151320; --panel2:#1d1a2b; --line:#2b2740;
+    --gold:#e8c56a; --gold2:#f6e2a8; --txt:#efeaf7; --dim:#9b93b3;
+    --ok:#57d38c; --bad:#ef6f6f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%,#241f38 0%,transparent 60%),
+               radial-gradient(900px 500px at 0% 100%,#1b2a2a 0%,transparent 55%),var(--bg);
+    color:var(--txt);font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;
+    line-height:1.7;
+  }
+  header{padding:26px 20px 10px;text-align:center}
+  header .brand{font-size:13px;letter-spacing:.35em;color:var(--gold);opacity:.9}
+  header h1{margin:8px 0 4px;font-size:clamp(24px,4vw,38px)}
+  header p{margin:0;color:var(--dim);font-size:14px}
+  main{max-width:980px;margin:0 auto;padding:18px 18px 60px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+        border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row > div{flex:1 1 220px}
+  input,select,button{font:inherit}
+  input[type=text],select{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:#0e0c17;color:var(--txt);outline:none
+  }
+  input[type=text]:focus,select:focus{border-color:var(--gold)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{
+    cursor:pointer;border-radius:12px;border:1px solid var(--line);
+    background:#221e33;color:var(--txt);padding:11px 18px;transition:.15s
+  }
+  button:hover{transform:translateY(-1px);border-color:var(--gold)}
+  button.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#201a05;border:0;font-weight:700}
+  .out{
+    margin-top:16px;background:#0e0c17;border:1px dashed var(--line);border-radius:14px;
+    padding:18px;font-size:clamp(17px,2.4vw,22px);min-height:70px;word-break:break-word
+  }
+  .out .lbl{display:block;font-size:12px;color:var(--dim);letter-spacing:.15em;margin-bottom:6px}
+  .words{color:var(--gold2);font-weight:700}
+  .err{color:var(--bad);font-size:15px}
+  .cheque{
+    background:#fdfaf0;color:#1c1a14;border-radius:14px;padding:22px;margin-top:16px;
+    font-family:"Times New Roman",serif;position:relative
+  }
+  .cheque h3{margin:0 0 12px;font-size:18px;letter-spacing:.05em}
+  .cheque .line{border-bottom:1px solid #b9b09a;padding:10px 4px;font-size:15px;min-height:34px}
+  .cheque .small{font-size:12px;color:#6d6555;margin-top:10px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#141220;color:var(--dim);cursor:pointer;font-size:14px}
+  .tab.on{background:var(--gold);color:#201a05;border-color:var(--gold);font-weight:700}
+  .hidden{display:none}
+  .quiz-q{font-size:30px;color:var(--gold2);font-weight:700;text-align:center;margin:10px 0 16px}
+  .opts{display:grid;gap:10px}
+  .opt{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:#141220;cursor:pointer;text-align:right}
+  .opt:hover{border-color:var(--gold)}
+  .opt.good{border-color:var(--ok);background:#12291d}
+  .opt.bad{border-color:var(--bad);background:#2b1414}
+  .score{color:var(--dim);font-size:14px;text-align:center;margin-top:10px}
+  footer{text-align:center;color:var(--dim);font-size:12px;padding:20px}
+  table.help{width:100%;border-collapse:collapse;font-size:14px}
+  table.help td{padding:8px 6px;border-bottom:1px solid var(--line);color:var(--dim)}
+  table.help td:first-child{color:var(--txt);white-space:nowrap}
+  @media print{
+    body{background:#fff;color:#000}
+    header,.tabs,.btns,.card:not(#chequeCard),footer,.hint{display:none!important}
+    #chequeCard{border:0;background:#fff;box-shadow:none;padding:0}
+    .cheque{border:1px solid #000}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">AMER KARIM</div>
+  <h1>تفقيط</h1>
+  <p>أي رقم تكتبه يتحول لكلمات عربية مظبوطة — ومعاه صيغة شيك جاهزة للطباعة وتحدٍّ تتمرن عليه.</p>
+</header>
+
+<main>
+  <div class="tabs">
+    <div class="tab on" data-tab="convert">تحويل</div>
+    <div class="tab" data-tab="cheque">شيك للطباعة</div>
+    <div class="tab" data-tab="quiz">تمرين</div>
+  </div>
+
+  <section id="tab-convert">
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="num">الرقم</label>
+          <input id="num" type="text" inputmode="decimal" placeholder="مثال: 1250.75" autocomplete="off">
+        </div>
+        <div>
+          <label for="cur">العملة</label>
+          <select id="cur">
+            <option value="egp">جنيه مصري — قرش</option>
+            <option value="sar">ريال سعودي — هللة</option>
+            <option value="usd">دولار أمريكي — سنت</option>
+            <option value="none">بدون عملة</option>
+          </select>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="primary" id="go">حوّل</button>
+        <button id="rand">رقم عشوائي</button>
+        <button id="copy">انسخ الكلام</button>
+      </div>
+      <div class="out" id="out">
+        <span class="lbl">الناتج</span>
+        <span class="words" id="words">اكتب رقم واضغط «حوّل».</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:17px">إزاي بيتكتب</h3>
+      <table class="help">
+        <tr><td>١ و ٢</td><td>مفرد: «واحد جنيه»، «قرشان» — مش «اثنان قروش».</td></tr>
+        <tr><td>٣ – ١٠</td><td>جمع: «خمسة جنيهات»، «ثلاثة آلاف».</td></tr>
+        <tr><td>١١ فأكثر</td><td>مفرد منصوب: «أحد عشر جنيهاً»، «مئة جنيه».</td></tr>
+        <tr><td>الألوف والملايين</td><td>«ألف، ألفان، ثلاثة آلاف، أحد عشر ألفاً»، و«مليون، مليونان، ثلاثة ملايين».</td></tr>
+        <tr><td>الكسر</td><td>الجزء العشري بيتكتب لوحده: «وخمسة وسبعون قرشاً».</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-cheque" class="hidden">
+    <div class="card" id="chequeCard">
+      <div class="cheque">
+        <h3>شيك / CHEQUE</h3>
+        <div class="line" id="chqNum">—</div>
+        <div class="line" id="chqWords">اكتب الرقم في تاب «تحويل» الأول.</div>
+        <div class="small">تاريخ: <span id="chqDate"></span></div>
+      </div>
+      <div class="btns"><button class="primary" onclick="window.print()">اطبع</button></div>
+    </div>
+  </section>
+
+  <section id="tab-quiz" class="hidden">
+    <div class="card">
+      <div class="quiz-q" id="qnum">—</div>
+      <div class="opts" id="opts"></div>
+      <div class="score" id="score">صح: ٠ — غلط: ٠</div>
+      <div class="btns"><button class="primary" id="nextq">سؤال تاني</button></div>
+    </div>
+  </section>
+</main>
+
+<footer>مشروع من مشاريع <strong>عامر كريم</strong> — تفقيط الأرقام العربية.</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var ONES = ["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+  var TEENS = ["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+  var TENS = ["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+  var HUND = ["","مئة","مئتان","ثلاثمئة","أربعمئة","خمسمئة","ستمئة","سبعمئة","ثمانمئة","تسعمئة"];
+  var SCALE = [
+    {one:"",       two:"",        few:"",       many:""},
+    {one:"ألف",    two:"ألفان",   few:"آلاف",   many:"ألفاً"},
+    {one:"مليون",  two:"مليونان", few:"ملايين", many:"مليوناً"},
+    {one:"مليار",  two:"ملياران", few:"مليارات",many:"ملياراً"},
+    {one:"ترليون", two:"ترليونان",few:"ترليونات",many:"ترليوناً"}
+  ];
+
+  function threeDigits(n){ // 0..999
+    var parts = [];
+    var h = Math.floor(n/100), rest = n%100;
+    if(h) parts.push(HUND[h]);
+    if(rest){
+      if(rest < 10) parts.push(ONES[rest]);
+      else if(rest < 20) parts.push(TEENS[rest-10]);
+      else {
+        var t = Math.floor(rest/10), o = rest%10;
+        if(o) parts.push(ONES[o] + " و" + TENS[t]);
+        else parts.push(TENS[t]);
+      }
+    }
+    return parts.join(" و");
+  }
+
+  function groupWords(count, scaleIdx){
+    var s = SCALE[scaleIdx];
+    if(scaleIdx === 0) return threeDigits(count);
+    if(count === 1) return s.one;
+    if(count === 2) return s.two;
+    if(count >= 3 && count <= 10) return threeDigits(count) + " " + s.few;
+    return threeDigits(count) + " " + s.many;
+  }
+
+  function intToWords(n){
+    if(n === 0) return "صفر";
+    var groups = [];
+    var idx = 0;
+    while(n > 0){
+      var chunk = n % 1000;
+      if(chunk) groups.push(groupWords(chunk, idx));
+      n = Math.floor(n/1000);
+      idx++;
+      if(idx >= SCALE.length) break;
+    }
+    return groups.reverse().join(" و");
+  }
+
+  var CURR = {
+    egp:{majOne:"جنيه", majTwo:"قرشان", majMany:"جنيهات", majSing:"جنيهاً", minOne:"قرش", minTwo:"قرشان", minMany:"قروش", minSing:"قرشاً", label:"جنيهاً مصرياً"},
+    sar:{majOne:"ريال", majTwo:"ريالان", majMany:"ريالات", majSing:"ريالاً", minOne:"هللة", minTwo:"هللتان", minMany:"هللات", minSing:"هللة", label:"ريالاً سعودياً"},
+    usd:{majOne:"دولار", majTwo:"دولاران", majMany:"دولارات", majSing:"دولاراً", minOne:"سنت", minTwo:"سنتان", minMany:"سنتات", minSing:"سنتاً", label:"دولاراً أمريكياً"},
+    none:{majOne:"", majTwo:"", majMany:"", majSing:"", minOne:"", minTwo:"", minMany:"", minSing:"", label:""}
+  };
+
+  function moneyWords(value, curKey){
+    var c = CURR[curKey];
+    var intPart = Math.floor(value);
+    var frac = Math.round((value - intPart) * 100);
+    if(frac === 100){ intPart += 1; frac = 0; }
+
+    var majWord = "";
+    if(intPart > 0){
+      if(intPart === 1) majWord = c.majOne;
+      else if(intPart === 2) majWord = c.majTwo;
+      else if(intPart >= 3 && intPart <= 10) majWord = c.majMany;
+      else majWord = c.majSing;
+    }
+
+    var out = "فقط " + intToWords(intPart);
+    if(majWord) out += " " + majWord;
+
+    if(frac > 0){
+      var minWord = frac === 1 ? c.minOne : (frac === 2 ? c.minTwo : (frac <= 10 ? c.minMany : c.minSing));
+      out += " و" + intToWords(frac) + " " + minWord;
+    }
+    if(curKey !== "none") out += " " + c.label;
+    out += " لا غير";
+    return out;
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var lastValue = null, lastCur = "egp", lastWords = "";
+
+  function parseInput(raw){
+    var s = (raw || "").toString()
+      .replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/,/g, "")
+      .replace(/\s/g, "");
+    if(!s) return {err:"اكتب رقم الأول."};
+    if(!/^\d{1,15}(\.\d{1,2})?$/.test(s)) return {err:"اكتب رقم صحيح أو بفاصلة عشرية، لحد 15 رقم وخانتين عشريتين."};
+    return {value: parseFloat(s)};
+  }
+
+  function render(){
+    var res = parseInput($("num").value);
+    var out = $("out"), words = $("words");
+    if(res.err){ words.textContent = ""; out.innerHTML = '<span class="lbl">الناتج</span><span class="err">' + res.err + '</span>'; return; }
+    lastValue = res.value; lastCur = $("cur").value;
+    lastWords = moneyWords(res.value, lastCur);
+    out.innerHTML = '<span class="lbl">الناتج</span><span class="words">' + lastWords + '</span>';
+    $("chqNum").textContent = "المبلغ: " + res.value.toFixed(2) + " " + ({egp:"جنيه",sar:"ريال",usd:"دولار",none:""}[lastCur] || "");
+    $("chqWords").textContent = lastWords;
+    $("chqDate").textContent = new Date().toLocaleDateString("ar-EG", {year:"numeric", month:"long", day:"numeric"});
+  }
+
+  $("go").addEventListener("click", render);
+  $("num").addEventListener("keydown", function(e){ if(e.key === "Enter") render(); });
+  $("cur").addEventListener("change", render);
+  $("rand").addEventListener("click", function(){
+    var v = Math.floor(Math.random()*900000) + 1000;
+    if(Math.random() < .5) v = v + Math.round(Math.random()*99)/100;
+    $("num").value = v.toFixed(Math.random() < .5 ? 2 : 0);
+    render();
+  });
+  $("copy").addEventListener("click", function(){
+    if(!lastWords) return;
+    var t = lastWords;
+    if(navigator.clipboard) navigator.clipboard.writeText(t);
+    $("copy").textContent = "اتنسخ ✓";
+    setTimeout(function(){ $("copy").textContent = "انسخ الكلام"; }, 1400);
+  });
+
+  // tabs
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(tab){
+    tab.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){ t.classList.remove("on"); });
+      tab.classList.add("on");
+      ["convert","cheque","quiz"].forEach(function(k){
+        $("tab-" + k).classList.toggle("hidden", k !== tab.dataset.tab);
+      });
+      if(tab.dataset.tab === "quiz" && !$("opts").children.length) newQuestion();
+    });
+  });
+
+  // quiz
+  var right = 0, wrong = 0, answer = 0;
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function newQuestion(){
+    var v = pick([7, 12, 15, 23, 40, 105, 250, 999, 1000, 2000, 3000, 11000, 15000, 250000, 1000000]);
+    answer = v;
+    var cur = pick(["egp","sar","usd"]);
+    var correct = moneyWords(v, cur);
+    var pool = [correct];
+    var guard = 0;
+    while(pool.length < 4 && guard++ < 60){
+      var delta = pick([-1,1,-10,10,-100,100,-1000,1000]);
+      var alt = v + delta;
+      if(alt <= 0) continue;
+      var w = moneyWords(alt, cur);
+      if(pool.indexOf(w) === -1) pool.push(w);
+    }
+    pool.sort(function(){ return Math.random() - .5; });
+    $("qnum").textContent = v.toLocaleString("en-US") + " " + ({egp:"جنيه",sar:"ريال",usd:"دولار"}[cur]);
+    var box = $("opts");
+    box.innerHTML = "";
+    pool.forEach(function(text){
+      var b = document.createElement("div");
+      b.className = "opt";
+      b.textContent = text;
+      b.addEventListener("click", function(){
+        if(box.dataset.done) return;
+        box.dataset.done = "1";
+        if(text === correct){ b.classList.add("good"); right++; }
+        else {
+          b.classList.add("bad");
+          Array.prototype.forEach.call(box.children, function(c){ if(c.textContent === correct) c.classList.add("good"); });
+          wrong++;
+        }
+        $("score").textContent = "صح: " + right + " — غلط: " + wrong;
+      });
+      box.appendChild(b);
+    });
+    box.dataset.done = "";
+    $("score").textContent = "صح: " + right + " — غلط: " + wrong;
+  }
+  $("nextq").addEventListener("click", newQuestion);
+
+  // first paint
+  $("num").value = "1250.75";
+  render();
+})();
+</script>
+</body>
+</html>
